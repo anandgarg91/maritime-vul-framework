@@ -1,0 +1,20 @@
+{
+  "_note": "Illustrative, paraphrased-in-our-own-words summaries of publicly discussed classes of maritime GNSS/AIS interference incidents, used to ground attack-chain narratives. These are generic pattern summaries, not excerpts from any specific report. Replace with a live CTI feed / internal threat-intel corpus for production use (see config.cti.corpus_path).",
+  "notes": [
+    {
+      "id": "CTI-NOTE-1",
+      "summary": "Multiple publicly reported incidents describe commercial and naval vessels receiving GNSS position fixes that silently jumped or drifted from their true location, consistent with spoofed or jammed satellite navigation signals rather than equipment failure.",
+      "keywords": ["gps", "gnss", "spoof", "position", "jump", "drift"]
+    },
+    {
+      "id": "CTI-NOTE-2",
+      "summary": "AIS data feeds have been observed carrying vessels with implausible identities, speeds, or locations, attributed to manipulation of AIS message content rather than genuine transponder reports.",
+      "keywords": ["ais", "identity", "speed", "manipulat"]
+    },
+    {
+      "id": "CTI-NOTE-3",
+      "summary": "Shipboard OT network assessments have repeatedly found bridge equipment accepting unauthenticated serial/CAN bus traffic from any connected device, consistent with the lack of authentication in legacy marine protocols such as NMEA.",
+      "keywords": ["nmea", "unauthenticated", "bridge", "serial", "can bus"]
+    }
+  ]
+}

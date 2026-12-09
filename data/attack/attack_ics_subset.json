@@ -1,0 +1,47 @@
+{
+  "_note": "A small local subset of public MITRE ATT&CK for ICS technique IDs/names, with short original (non-verbatim) descriptions written for this project. See https://attack.mitre.org/matrices/ics/ for the authoritative, complete matrix.",
+  "techniques": [
+    {
+      "id": "T0861",
+      "name": "Point & Tag Identification / Spoof Reporting Message",
+      "tactic": "Collection, Inhibit Response Function",
+      "description": "Falsified process or navigational data is injected so operators or automated consumers (displays, autopilots) act on misleading information.",
+      "keywords": ["spoof", "falsif", "fake", "inject", "position", "magnetic_variation", "navigational"]
+    },
+    {
+      "id": "T0829",
+      "name": "Loss of View",
+      "tactic": "Impair Process Control",
+      "description": "An operator or automated system loses an accurate real-time view of process/navigational state, e.g. because malformed input causes a display or consumer to drop or stall.",
+      "keywords": ["loss of view", "desync", "drop", "stall", "display", "unknown_or_proprietary"]
+    },
+    {
+      "id": "T0831",
+      "name": "Manipulation of Control",
+      "tactic": "Impair Process Control",
+      "description": "An adversary manipulates control-relevant data or commands so a controller (e.g. autopilot) takes an incorrect automated action.",
+      "keywords": ["autopilot", "control", "manipulat", "actuat"]
+    },
+    {
+      "id": "T0836",
+      "name": "Modify Parameter",
+      "tactic": "Impair Process Control",
+      "description": "A parameter used by a control or monitoring process is altered from its intended value, including via a parsing gap that substitutes a default.",
+      "keywords": ["default", "zero", "parameter", "substitut", "width", "bounds"]
+    },
+    {
+      "id": "T0814",
+      "name": "Denial of Service",
+      "tactic": "Inhibit Response Function",
+      "description": "A crafted input degrades or halts normal processing, denying timely information to operators or downstream systems.",
+      "keywords": ["denial", "crash", "overflow", "overread", "halt"]
+    },
+    {
+      "id": "T0855",
+      "name": "Unauthorized Command Message",
+      "tactic": "Impair Process Control",
+      "description": "An unauthenticated message is accepted and acted upon as if legitimate, due to the protocol's lack of authentication.",
+      "keywords": ["unauthenticated", "proprietary", "unauthorized", "accepted"]
+    }
+  ]
+}

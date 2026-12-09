@@ -1,0 +1,30 @@
+{
+  "_note": "SYNTHETIC DEMO DATA. These are illustrative entries for running the pipeline offline; they are NOT real CVE/NVD records. Set novelty.online_lookup: true in config to query the live NVD REST API instead (requires network access and, for higher rate limits, an NVD API key).",
+  "entries": [
+    {
+      "id": "DEMO-CVE-2023-0001",
+      "vendor": "GenericMarineElectronics",
+      "product": "NMEA0183-Gateway-Firmware",
+      "description": "A buffer over-read in a marine NMEA 0183 parser's fixed-width depth field handling allows a crafted DBT sentence with an oversized numeric field to cause out-of-bounds memory access during parsing.",
+      "keywords": ["DBT", "depth", "buffer", "fixed-width", "width", "digits", "bounds"],
+      "has_public_poc": false
+    },
+    {
+      "id": "DEMO-CVE-2022-0002",
+      "vendor": "ExampleAISCorp",
+      "product": "AIS-Transponder-FW",
+      "description": "An AIS transponder accepts position reports with malformed navigational status fields and substitutes a default value without rejecting the message, enabling spoofed status injection.",
+      "keywords": ["AIS", "position", "status", "default", "spoof"],
+      "has_public_poc": true,
+      "public_poc_reference": "example-security-advisories/AIS-0002-poc (illustrative placeholder)"
+    },
+    {
+      "id": "DEMO-CVE-2021-0003",
+      "vendor": "ExampleRadarSystems",
+      "product": "ASTERIX-Bridge",
+      "description": "A marine radar bridge's ASTERIX-derived protocol handler lacks authentication and allows frame injection leading to falsified target-track data on the display.",
+      "keywords": ["radar", "ASTERIX", "authentication", "injection", "display"],
+      "has_public_poc": false
+    }
+  ]
+}

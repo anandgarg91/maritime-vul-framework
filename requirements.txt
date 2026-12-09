@@ -1,0 +1,5 @@
+PyYAML>=6.0
+
+# Optional (only needed if you enable the corresponding feature):
+# anthropic>=0.30.0      # for llm.enabled: true (optional LLM augmentation)
+# requests>=2.31.0       # for novelty.online_lookup: true (live NVD API)

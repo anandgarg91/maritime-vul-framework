@@ -1,0 +1,9 @@
+[project]
+name = "maritime-vuln-framework"
+version = "0.1.0"
+description = "Reference implementation of the Spec-Code-Traffic Fusion Framework for maritime protocol vulnerability detection"
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
