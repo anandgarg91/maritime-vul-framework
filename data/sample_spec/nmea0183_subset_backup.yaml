@@ -1,0 +1,56 @@
+# nmea0183_subset.yaml
+#
+# A small, machine-readable excerpt of the NMEA 0183 sentence
+# specification, covering exactly the three sentence types used in the
+# paper's case study (Sec. 8): GGA, RMC and DBT. This stands in for the
+# "Protocol Specification" input of Module I (Fig. 1).
+#
+# In a real audit this file is produced by the spec-normalization step
+# (parsing the vendor ICD / the public NMEA 0183 standard into the same
+# structured constraint vocabulary used here) rather than hand-written;
+# it is hand-written in this reference implementation so the repository
+# is runnable without redistributing the proprietary NMEA standard text.
+
+sentences:
+  GGA:
+    description: >
+      Global Positioning System Fix Data.
+    fields:
+      latitude:  {type: float, format: ddmm.mmmm}
+      longitude: {type: float, format: dddmm.mmmm}
+
+  RMC:
+    description: >
+      Recommended Minimum Specific GNSS Data.
+    fields:
+      magnetic_variation:
+        type: float
+        unit: degrees
+        allowed_suffix: [E, W]
+        rule: >
+          The direction field immediately following the magnetic
+          variation value SHALL be either 'E' or 'W'. A conforming
+          implementation MUST reject (or clearly flag) a sentence whose
+          direction field is any other value; it MUST NOT silently
+          substitute a default magnitude.
+
+  DBT:
+    description: >
+      Depth Below Transducer.
+    fields:
+      depth_feet:
+        type: float
+        max_significant_digits: 4
+        rule: >
+          The depth-in-feet field SHALL NOT exceed 4 significant
+          digits. A conforming implementation MUST reject or truncate
+          (with a logged warning) a value that exceeds this width
+          rather than accepting it unchecked.
+
+proprietary_sentences:
+  allowed_prefix: "P"
+  rule: >
+    Proprietary ('P'-prefixed) sentences are vendor-specific and fall
+    outside this specification. A conforming implementation SHOULD
+    recognize them as out-of-band and MUST NOT let their presence
+    interfere with standard sentence framing or cadence assumptions.
