@@ -1,32 +1,12 @@
-# default_config.yaml
-#
-# Default configuration for the maritime_vuln pipeline. Override any
-# value on the command line (see README "Configuration") or point
-# --config at your own YAML file with the same keys.
-
-inputs:
-  spec_path: "data/sample_spec/nmea0183_subset.yaml"
-  code_path: "data/sample_code/nmea_parser.py"
-  traffic_path: "data/sample_traffic/sample_capture.log"
-
-novelty:
-  cve_cache_path: "data/cve_cache/sample_cve_db.json"
-  match_threshold: 0.35
-  # Opt-in only: requires network access (not available in sandboxed
-  # environments). See maritime_vuln/novelty/cve_matcher.py.
-  online_lookup: false
-  nvd_api_key: null
-
-exploit:
-  attack_techniques_path: "data/attack/attack_ics_subset.json"
-  cti_corpus_path: "data/cti/sample_cti_corpus.json"
-
-llm:
-  # Requires ANTHROPIC_API_KEY in the environment in addition to this
-  # flag; the pipeline runs fine with this false (the default) and no
-  # API key at all.
-  enabled: false
-  model: "claude-sonnet-4-5"
-
-output:
-  out_dir: "output"
+nmea0183:
+  spec: sample_spec/nmea0183_subset.yaml
+  code: sample_code/nmea_parser_0183.py
+  traffic: sample_traffic/sample_capture_0183.log
+nmea2000:
+  spec: sample_spec/nmea2000_subset.yaml
+  code: sample_code/nmea_parser_2000.py
+  traffic: sample_traffic/sample_capture_2000.log
+signalk:
+  spec: sample_spec/signalk_subset_delta_merged.json
+  code: sample_code/signalk_index.js
+  traffic: sample_traffic/sample_capture_signalkKeesLog.txt

@@ -1,0 +1,943 @@
+# NMEA 2000 | Cassidy, March 1999 | Historical preliminary subset
+# Schema: parameter_groups.<name>.fields.<field_name> -> position, type, symbol, constraints
+# See document_inconsistencies before interpreting field sizes.
+metadata:
+  standard: NMEA 2000
+  title: NMEA 2000 Explained - The Latest Word
+  author: Frank Cassidy
+  date: '1999-03-02'
+  version: null
+  status: pre-release overview
+  source_document: nmea2000-explained-cassidy.pdf
+  source_pages: 17
+  message_list_date: 1999-02
+  conversion_notes:
+    - Historical description only. Verify against the applicable standard before using as a conformance specification.
+    - Parameter groups replace NMEA 0183 sentences. Keys are assigned names, not numeric PGNs.
+    - A null PGN or field count means unspecified. Empty field maps indicate unavailable layouts, not zero-length
+      messages.
+    - Positions are one-based ordinals. CAN identifier bit numbers are zero-based, inclusive, as printed.
+    - Only the Loran-C example has a numbered field table. Conflicting sizes and types are preserved separately.
+    - Page numbers refer to the supplied PDF. Introductory narrative and working group membership are excluded.
+  source_sha256: abeeb12ccad3953bba92eb1dd84265157d391a66e8c11d8675363c1181bddcac
+  coverage:
+    network_management: 15
+    application: 44
+    total: 59
+    name_only: 58
+    field_tables: 1
+physical_layer:
+  source_pages:
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+  reference: ISO 11898
+  bus_topology: Linear parallel bus with termination at both ends and short drops to devices
+  max_physical_connections: 50
+  max_functional_addresses: 254
+  max_length_m_at_250_kbps: 200
+  length_note: Cable voltage drop may reduce the usable length.
+  cable:
+    construction: One twisted pair for signals and one for power, plus a common shield drain for shielded cable
+    shield: Recommended for electromagnetic compatibility
+    heavy:
+      power_awg: 16
+      signal_awg: 18
+      power_mm2: 1.33
+      signal_mm2: 0.83
+    light:
+      power_awg: 22
+      signal_awg: 24
+      power_mm2: 0.38
+      signal_mm2: 0.24
+    marking: Mark substitute wires according to the specified colour code.
+  connector:
+    backbone: Five-pin industrial connector or numbered or colour-coded barrier strips
+    barrier_strips: Protected location or weatherproof enclosure recommended
+    drop_at_device: Manufacturer choice
+  signal_states:
+    dominant:
+      logic: 0
+      can_plus_v: 3.5
+      can_minus_v: 1.5
+      differential_v: 2.0
+    recessive:
+      logic: 1
+      can_plus_v: 2.5
+      can_minus_v: 2.5
+      differential_v: 0.0
+    node_power_off: recessive
+    arbitration: Any dominant transmitter makes the bus dominant.
+  common_mode_v:
+    min: -2.5
+    max: 2.5
+  power:
+    interface_dc_v:
+      min: 9.0
+      max: 16.0
+    supply: Single-point vessel battery connection or distributed isolated regulated supplies
+    delivery: Backbone or dedicated isolated and labelled twisted pair
+    rating: Manufacturer declares load equivalency number per device
+    example_regulated_transceiver_v: 5
+    protection: Interface should withstand any wiring permutation and up to +/-18 V indefinitely between any two
+      wires.
+  isolation: Single-point common reference. Isolate all disconnected interface terminals from other ship power
+    and ground for AC and DC.
+  environmental_reference: IEC 60945 sections 8, 9 and 10
+data_transmission:
+  source_pages:
+    - 4
+    - 5
+    - 9
+    - 10
+  protocol: CAN
+  bit_rate_bps: 250000
+  access: Carrier sense with multiple access and bitwise priority arbitration
+  operation: Self-configuring multi-master bus without a central controller
+  data_link: ISO 11783-3 with NMEA extensions
+  related_standard: SAE J1939-21
+  theoretical_examples_only:
+    note: Rate and length illustrations from page 5, not selectable NMEA operating modes. Nodes must share a bit
+      rate.
+    kbps_to_metres:
+      1000: 25
+      500: 75
+      250: 200
+      125: 500
+      62.5: 1100
+frame_structure:
+  source_pages:
+    - 10
+    - 11
+  simplified_order:
+    - start_of_frame
+    - identifier
+    - control
+    - data
+    - crc
+    - acknowledgement
+    - end_of_frame
+  payload_bytes:
+    min: 0
+    max: 8
+  identifier_bits: 29
+  fields:
+    priority:
+      position: 1
+      type: unsigned_integer
+      symbol: Priority
+      bits: 3
+      bit_range:
+        - 26
+        - 28
+      description: Highest-order arbitration bits
+    reserved:
+      position: 2
+      type: bit_field
+      symbol: Reserved
+      bits: 2
+      bit_range:
+        - 24
+        - 25
+      description: Reserved in the 1999 table
+    data_id_byte_a:
+      position: 3
+      type: unsigned_integer
+      symbol: Data ID Byte A
+      bits: 8
+      bit_range:
+        - 16
+        - 23
+      description: High byte of broadcast identifier or addressed message identifier
+    data_id_byte_b:
+      position: 4
+      type: unsigned_integer
+      symbol: Data ID Byte B
+      bits: 8
+      bit_range:
+        - 8
+        - 15
+      description: Low byte for broadcasts or destination for addressed messages
+    source_address:
+      position: 5
+      type: unsigned_integer
+      symbol: Source Address
+      bits: 8
+      bit_range:
+        - 0
+        - 7
+      description: Transmitting functional address
+address_field:
+  source_pages:
+    - 11
+    - 12
+    - 13
+  width_bits: 8
+  usable:
+    min: 0
+    max: 253
+  null_address: 254
+  global_address: 255
+  functional_addresses_per_connection: One or more
+  broadcast_data_id_bits:
+    - 8
+    - 23
+  addressed_data_id_bits:
+    - 16
+    - 23
+  destination_address_bits_if_addressed:
+    - 8
+    - 15
+checksum:
+  source_page: 10
+  type: CRC
+  bits: 15
+  scope: CAN frame
+  polynomial: null
+error_detection:
+  source_page: 10
+  automatic_retransmission: true
+  repeated_errors: CAN can take the affected node offline.
+multi_frame_messages:
+  source_pages:
+    - 11
+    - 12
+  single_frame:
+    max_bytes: 8
+  iso_transport:
+    reference: ISO 11783-3
+    max_bytes: 1785
+    destinations:
+      - global
+      - specific
+    flow_control: Recipient controls addressed transfers
+    identification: Message identity inside transport envelope
+  fast_packet:
+    max_bytes_as_printed: 256
+    identification: Retains message identity across sequential frames
+    first_frame_size_bytes: 1
+    subsequent_frame_counter_bytes: 1
+    note: Historical description only. Encoding of the stated upper limit is unspecified.
+network_management:
+  source_pages:
+    - 12
+    - 13
+  reference: ISO 11783-5
+  related_standard: SAE J1939-81
+  responsibilities:
+    - power_on_initialisation
+    - address_claiming
+    - address_assignment
+    - device_identification
+  self_configuring_required: true
+  address_claim:
+    payload: NAME
+    unique_on_network: true
+    components_described:
+      - device_function
+      - instance_numbers
+      - manufacturer_code
+      - manufacturer_assigned_unique_number
+    conflict_resolution: NAME priority determines the successful claimant.
+    manufacturer_number_scope: Unique per manufacturer and device type
+  additional_information:
+    - model_number
+    - product_version
+    - software_version
+    - supported_nmea_version
+    - installation_comments
+  discovery: Request fields of NAME and device information to identify connected devices.
+network_layer:
+  source_page: 13
+  status: Intersegment routing planned for a future version at the time of publication
+application_layer:
+  source_pages:
+    - 12
+    - 13
+    - 14
+  message_classes:
+    - network_management
+    - application
+    - manufacturer_proprietary
+  request: Select fields and set the requested transmission interval.
+  request_example: Select waypoint information by name or number. Other example fields include position and symbol.
+  command: Set values or request actions at the receiving device.
+  acknowledgement: Report requests or commands that cannot be fulfilled.
+  dictionary_model: Each dictionary entry references a physical format represented by a data type.
+  example_types:
+    - character
+    - integer
+    - unsigned_integer
+    - float
+    - bit_field
+field_types:
+  angle:
+    source_pages:
+      - 13
+      - 14
+    example: True wind direction measured from true north
+    units: radian
+    min: 0
+    max_expression: 2*pi
+    resolution: 0.0001
+    type: uint16
+    raw_min: 0
+    raw_max: 65532
+    special_values:
+      65533: reserved
+      65534: out_of_range
+      65535: data_not_available
+parameter_groups:
+  acknowledgement_basic:
+    name: Acknowledgement, basic
+    category: network_management
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  acknowledgment_group_function:
+    name: Acknowledgment Group Function
+    category: network_management
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  address_claim:
+    name: Address Claim
+    category: network_management
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  address_commanded:
+    name: Address, Commanded
+    category: network_management
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  configuration_information:
+    name: Configuration Information
+    category: network_management
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  command_group_function:
+    name: Command Group Function
+    category: network_management
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  product_information:
+    name: Product Information
+    category: network_management
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  proprietary_addressed:
+    name: Proprietary, Addressed
+    category: network_management
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  proprietary_global:
+    name: Proprietary, Global
+    category: network_management
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  received_pgn_list_group_function:
+    name: Received PGN List Group Function
+    category: network_management
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  request_basic:
+    name: Request, basic
+    category: network_management
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  request_group_function:
+    name: Request Group Function
+    category: network_management
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  transport_protocol_connection_management:
+    name: Transport Protocol, Connection Management
+    category: network_management
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  transport_protocol_data_transfer:
+    name: Transport Protocol, Data Transfer
+    category: network_management
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  transmitted_pgn_list_group_function:
+    name: Transmitted PGN List Group Function
+    category: network_management
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  nmea_0183_transport:
+    name: NMEA 0183 Transport
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  loran_c_td_data:
+    name: Loran-C TD Data
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  loran_c_range_data:
+    name: Loran-C Range Data
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  loran_c_signal_data:
+    name: Loran-C Signal Data
+    category: application
+    pgn: null
+    source_pages:
+      - 14
+      - 15
+      - 16
+    definition_status: example_with_source_conflicts
+    field_count: 6
+    fields:
+      group_repetition_interval:
+        position: 1
+        type: int32
+        symbol: GRI
+        description: Group repetition interval, often quoted in multiples of 10 microseconds
+        size_bytes: 4
+        request_parameter: true
+        units: seconds
+        min: -2.14
+        max: 2.14
+        resolution: 1.0e-09
+      station_identifier:
+        position: 2
+        type: bit(3)
+        symbol: Station identifier
+        description: Transmitter within the Loran-C group
+        size_bits: 3
+        resolution_bits: 1
+        request_parameter: true
+        allowed_values:
+          0: M
+          1: V
+          2: W
+          3: X
+          4: Y
+          5: Z
+      reserved:
+        position: 3
+        type: bit(4)
+        symbol: Reserved
+        description: Set every reserved bit to logic one.
+        size_bits: 5
+        resolution_bits: 1
+        required_bit_value: 1
+        size_conflict: true
+      station_snr:
+        position: 4
+        type: int16
+        symbol: SNR
+        description: Signal at the standard sampling point relative to RMS noise in a 3 kHz bandwidth at 100 kHz
+        size_bytes: 4
+        units: dB
+        min: -327.5
+        max: 327.5
+        resolution: 0.01
+        size_conflict: true
+      station_ecd:
+        position: 5
+        type: int32
+        symbol: ECD
+        description: Envelope-to-cycle discrepancy of the Loran-C pulse
+        size_bytes: 4
+        units: seconds
+        min: -2.14
+        max: 2.14
+        resolution: 1.0e-09
+      station_asf:
+        position: 6
+        type: int32
+        symbol: ASF
+        description: Additional secondary factor associated with propagation from the station
+        size_bytes: 4
+        units: seconds
+        min: -2.14
+        max: 2.14
+        resolution: 1.0e-09
+    description: Signal measurements for a Loran-C station identified by group repetition interval and station
+      identifier.
+    pgn_as_printed: '[TBD]'
+    destination: global
+    default_priority: 3
+    priority_range:
+      min: 0
+      max: 7
+    query_support: false
+    single_frame: false
+    transport: fast_packet
+    payload_bytes: 17
+    frame_count: 3
+    reassembly: Reassemble fields across CAN frame boundaries before interpretation.
+    request_or_command:
+      required_positions:
+        - 1
+        - 2
+      missing_parameter_response: Acknowledgement with error codes
+  tide_station_data:
+    name: Tide Station Data
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  salinity_station_data:
+    name: Salinity Station Data
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  current_station_data:
+    name: Current Station Data
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  meteorological_station_data:
+    name: Meteorological Station Data
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  moored_buoy_station_data:
+    name: Moored Buoy Station Data
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  gnss_control_status:
+    name: GNSS Control Status
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  gnss_high_output_position:
+    name: GNSS High Output Position
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  gnss_position_data:
+    name: GNSS Position Data
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  datum:
+    name: Datum
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  user_datum_settings:
+    name: User Datum Settings
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  gnss_dops:
+    name: GNSS DOPs
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  gnss_sats_in_view:
+    name: GNSS Sats in View
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  gps_almanac_data:
+    name: GPS Almanac Data
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  gnss_range_residuals:
+    name: GNSS Range Residuals
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  gnss_pseudorange_noise_statistics:
+    name: GNSS Pseudorange Noise Statistics
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  gnss_differential_correction_receiver_interface:
+    name: GNSS Differential Correction Receiver Interface
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  gnss_differential_correction_receiver_signal_status:
+    name: GNSS Differential Correction Receiver Signal Status
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  system_time:
+    name: System Time
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  glonass_almanac_data:
+    name: GLONASS Almanac Data
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  high_speed_cog_sog_vtg:
+    name: High Speed COG & SOG (VTG)
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  high_speed_set_drift_vdr:
+    name: High Speed Set & Drift (VDR)
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  cross_track_error_xte_hsc:
+    name: Cross Track Error (XTE / HSC)
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  attitude:
+    name: Attitude
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  direction_data:
+    name: Direction Data
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  navigation_data_rmb_rmc_bwr_bwc:
+    name: Navigation Data (RMB / RMC / BWR / BWC)
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  bearing_and_distance_between_two_marks_bod_bww_wnc:
+    name: Bearing and Distance between two Marks (BOD, BWW, WNC)
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  distance_log_vlw:
+    name: Distance Log (VLW)
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  time_date_zda:
+    name: Time & Date (ZDA)
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  time_to_from_mark_zfo_ztg:
+    name: Time to/from Mark (ZFO / ZTG)
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  vessel_status:
+    name: Vessel Status
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  transmission_fnr_status:
+    name: Transmission FNR Status
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  status_switches:
+    name: Status Switches
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  load_control_switches:
+    name: Load Control Switches
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  environmental_parameters:
+    name: Environmental Parameters
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  dynamic_engine_parameters:
+    name: Dynamic Engine Parameters
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  trip_parameters_small_craft:
+    name: Trip Parameters, Small Craft
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  static_engine_parameters:
+    name: Static Engine Parameters
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  battery_status:
+    name: Battery Status
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  fuel_level:
+    name: Fuel Level
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+  automatic_identification_system_ais_message_transport:
+    name: Automatic Identification System (AIS) Message Transport
+    category: application
+    pgn: null
+    source_pages:
+      - 16
+    definition_status: name_only
+    field_count: null
+    fields: {}
+document_inconsistencies:
+  - source_page: 15
+    field: loran_c_signal_data.reserved
+    issue: Size column states 5 bits but type column states bit(4).
+  - source_page: 15
+    field: loran_c_signal_data.station_snr
+    issue: Size column states 4 bytes but int16 denotes 2 bytes.
+  - source_pages:
+      - 14
+      - 15
+    issue: Page 15 marks query support N. Page 14 describes required request or command fields. Both statements
+      are recorded separately.
+  - source_page: 13
+    issue: True wind direction prose refers to degrees while the angle format uses radians. The format entry retains
+      radians.
+document_examples_verification:
+  group_repetition_interval:
+    source_page: 15
+    example_value: 9960
+    unit_ns: 10000
+    expected_ns: 99600000
+    verified: true
+  loran_c_payload:
+    source_pages:
+      - 14
+      - 15
+    size_column_bits: 136
+    type_column_bits: 119
+    stated_payload_bytes: 17
+    size_column_matches_stated_payload: true
+    type_column_matches_stated_payload: false
+    wire_layout_verified: false
